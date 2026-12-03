@@ -284,7 +284,7 @@ async function main() {
       throw new Error("Use glue services [refill|refuel] [--json].");
     if (v.json) console.log(JSON.stringify(selected, null, 2));
     else {
-      console.log("glue services — pay from Tempo with pathUSD or USDC.e\n");
+      console.log("glue services — pay from Tempo with pathUSD, USDC.e or OUSD\n");
       for (const service of selected) {
         console.log(`${service.id} · ${service.name} · ${service.runs}`);
         console.log(`  ${service.description}`);

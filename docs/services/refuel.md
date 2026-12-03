@@ -2,7 +2,7 @@
 
 pay less to get started.
 
-Get gas for a wallet with one request. Pay from Tempo mainnet with pathUSD or USDC.e and receive native ETH on Base, Ethereum, Arbitrum, Optimism or Robinhood, or native TRX on Tron.
+Get gas for a wallet with one request. Pay from Tempo mainnet with pathUSD, USDC.e or OUSD and receive native ETH on Base, Ethereum, Arbitrum, Optimism or Robinhood, or native TRX on Tron.
 
 ## Use it
 
