@@ -121,6 +121,15 @@ export function validateState(config, state) {
     throw new Error("Invalid pending order; inspect state before continuing.");
 }
 
+// The API answers an unpaid quote it cannot offer with these statuses; keep the order key and retry later.
+export function quoteFailure(reply) {
+  const message = typeof reply.body?.error === "string" ? reply.body.error : undefined;
+  if (reply.status === 429 || reply.status === 503)
+    return { status: "quote_unavailable", retryable: true, ...(message ? { message } : {}) };
+  if ([400, 413, 422].includes(reply.status))
+    return { status: "quote_rejected", retryable: false, ...(message ? { message } : {}) };
+}
+
 function validateOffer(config, pending, reply, now) {
   const q = reply.body;
   if (
@@ -232,6 +241,8 @@ export async function gasTick(config, state, io, { execute = false } = {}) {
     await io.save(state);
     reply = await io.order(state.pending);
   }
+  const failure = quoteFailure(reply);
+  if (failure) return failure;
   const offer = validateOffer(config, state.pending, reply, io.now());
   state.pending.offer = offer;
   await io.save(state);

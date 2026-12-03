@@ -50,7 +50,7 @@ test(
     const identity = {
       ready: true,
       wallet: args[5],
-      key: { chain_id: 4217, wallet_address: args[5] },
+      key: { chain_id: 4217, wallet: args[5] },
     };
     await writeFile(
       tempo,
@@ -59,6 +59,13 @@ test(
     );
     await exec(process.execPath, inferred, { env: { ...process.env, HOME: home } });
     assert.equal(JSON.parse(await readFile(inferred[3])).sender, args[5]);
+    // Tempo CLI before 1.10 reported key.wallet_address.
+    const legacy = { ...identity, key: { chain_id: 4217, wallet_address: args[5] } };
+    await writeFile(tempo, `#!/bin/sh\nprintf '%s' '${JSON.stringify(legacy)}'\n`);
+    const older = [...inferred];
+    older[3] = join(dir, "inferred-legacy.json");
+    await exec(process.execPath, older, { env: { ...process.env, HOME: home } });
+    assert.equal(JSON.parse(await readFile(older[3])).sender, args[5]);
     for (const bad of [
       "not json",
       JSON.stringify({ ...identity, key: { chain_id: 42431 } }),

@@ -95,7 +95,9 @@ async function sender() {
       identity.ready !== true ||
       identity.key?.chain_id !== 4217 ||
       !address(identity.wallet) ||
-      identity.key?.wallet_address?.toLowerCase() !== identity.wallet.toLowerCase()
+      // Tempo CLI 1.10 renamed key.wallet_address to key.wallet.
+      (identity.key?.wallet ?? identity.key?.wallet_address)?.toLowerCase() !==
+        identity.wallet.toLowerCase()
     )
       throw new Error();
     return identity.wallet;
