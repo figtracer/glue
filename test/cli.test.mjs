@@ -151,7 +151,7 @@ test("CLI lists shipped services without creating a job", async (t) => {
   assert.equal(stderr, "");
   assert.equal(
     stdout,
-    `glue services — pay from Tempo with pathUSD or USDC.e
+    `glue services — pay from Tempo with pathUSD, USDC.e or OUSD
 
 refill · Refill · local
   Maintain one wallet, a fleet, prepared work, or a Tempo payment-token balance.
@@ -190,7 +190,7 @@ No Glue fees. Network and provider costs apply. Nothing enabled.
     "robinhood",
     "tron",
   ]);
-  assert.deepEqual(all[0].tokens, ["pathusd", "usdc.e"]);
+  assert.deepEqual(all[0].tokens, ["pathusd", "usdc.e", "ousd"]);
   assert.deepEqual(
     all[0].modes.map(({ id }) => id),
     ["wallet", "fleet", "prepared", "tempo-token"],

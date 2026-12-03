@@ -2,9 +2,9 @@
 
 keep a wallet ready. one setup command, four modes.
 
-`glue init refill` maintains native gas for one wallet or a fleet, funds the native shortfall for prepared work, or maintains pathUSD/USDC.e on Tempo. The options select exactly one mode.
+`glue init refill` maintains native gas for one wallet or a fleet, funds the native shortfall for prepared work, or maintains pathUSD, USDC.e or OUSD on Tempo. The options select exactly one mode.
 
-Use `pathusd` or `usdc.e` for `SOURCE_TOKEN` in the examples.
+Use `pathusd`, `usdc.e` or `ousd` (OpenUSD) for `SOURCE_TOKEN` in the examples.
 
 ## One wallet
 

@@ -4,6 +4,7 @@ import { validateFunding, fundingTick } from "./funding.mjs";
 export const TOKENS = {
   pathusd: "0x20c0000000000000000000000000000000000000",
   "usdc.e": "0x20c000000000000000000000b9537d11c60e8b50",
+  ousd: "0x20c0000000000000000000006a37da5c996874be",
 };
 export const CHAINS = { base: 8453, ethereum: 1, arbitrum: 42161, optimism: 10 };
 export const address = (value) =>
