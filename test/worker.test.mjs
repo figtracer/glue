@@ -175,6 +175,25 @@ test("only a never-submitted quote can be replaced on expiry", async () => {
   await tick(config, state, io);
   assert.notEqual(state.pending.key, first);
 });
+test("quote outages and rejections keep the order and never pay", async () => {
+  const { state, io, calls } = fixture();
+  io.order = async () => ({
+    status: 503,
+    body: { code: "QUOTE_UNAVAILABLE", error: "Could not prepare a quote." },
+  });
+  const outage = await tick(config, state, io, { execute: true });
+  assert.deepEqual(outage, {
+    status: "quote_unavailable",
+    retryable: true,
+    message: "Could not prepare a quote.",
+  });
+  const key = state.pending.key;
+  io.order = async () => ({ status: 422, body: { error: "Amount too small." } });
+  assert.equal((await tick(config, state, io, { execute: true })).status, "quote_rejected");
+  assert.equal(state.pending.key, key);
+  assert.equal(state.spent, "0");
+  assert.equal(calls.pay, 0);
+});
 test("refund pauses without recycling budget", async () => {
   const { state, io, calls } = fixture();
   await tick(config, state, io, { execute: true });
@@ -198,4 +217,38 @@ test("decimal arithmetic and strict policy input", () => {
     assert.throws(() => units(value, 6));
   assert.throws(() => validate({ ...config, typo: true }));
   assert.throws(() => validate({ ...config, amount: "0" }));
+});
+test("reserve reports missing DEX liquidity without a raw RPC error", async () => {
+  const reserve = {
+    version: 3,
+    service: "reserve",
+    sender: config.sender,
+    token: "usdc.e",
+    amount: "0.05",
+    maxSpend: "0.25",
+    feeReserve: "0.01",
+    durationSeconds: 1800,
+    intervalSeconds: 60,
+    cooldownSeconds: 300,
+    receiveToken: "pathusd",
+    target: "0.10",
+    slippageBps: 50,
+  };
+  const state = initialState(reserve);
+  const io = {
+    now: () => now,
+    wallet: async () => ({
+      tokenBalance: async () => 0n,
+      quoteSwap: async () => {
+        throw new Error(
+          'The contract function "quoteSwapExactAmountOut" reverted.\n\nError: InsufficientLiquidity()',
+        );
+      },
+    }),
+  };
+  assert.deepEqual(await tick(reserve, state, io), {
+    status: "no_liquidity",
+    tokenIn: "usdc.e",
+    tokenOut: "pathusd",
+  });
 });

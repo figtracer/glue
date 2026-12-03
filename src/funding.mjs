@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { address, CHAINS, TOKENS, units, gasTick, validate } from "./worker.mjs";
+import { address, CHAINS, TOKENS, units, gasTick, quoteFailure, validate } from "./worker.mjs";
 import { atomicWrite } from "./io.mjs";
 import { join } from "node:path";
 import { estimatePrepared } from "./prepared.mjs";
@@ -194,6 +194,8 @@ export async function fundingTick(config, state, io, { execute = false } = {}) {
     },
   };
   const quote = await io.forConfig(selected).order(probe);
+  const failure = quoteFailure(quote);
+  if (failure) return failure;
   if (
     quote.status !== 402 ||
     quote.body.orderId !== probe.key ||
@@ -296,7 +298,15 @@ async function reserveTick(config, state, io, { execute }) {
     io.now() - state.lastDeliveredAt < config.cooldownSeconds * 1000
   )
     return { status: "cooldown" };
-  const quote = await wallet.quoteSwap(output);
+  let quote;
+  try {
+    quote = await wallet.quoteSwap(output);
+  } catch (error) {
+    // The Stablecoin DEX reverts quotes it cannot fill; report it instead of a raw RPC error.
+    if (/InsufficientLiquidity/.test(String(error?.message ?? error)))
+      return { status: "no_liquidity", tokenIn: config.token, tokenOut: config.receiveToken };
+    throw error;
+  }
   const maximum = (quote * BigInt(10000 + config.slippageBps) + 9999n) / 10000n;
   if (maximum > units(config.amount, 6))
     return { status: "insufficient_swap_limit", maximumInput: maximum.toString() };
